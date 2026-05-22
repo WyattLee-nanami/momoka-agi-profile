@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Momoka AGI | 世好</title>
+  <meta name="description" content="世好的 AI native 个人介绍页">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f3e9;
+      --muted: #b8b4a8;
+      --quiet: #858176;
+      --black: #0d0f0b;
+      --panel: #151812;
+      --panel-2: #1b1f16;
+      --line: rgba(245, 243, 233, 0.14);
+      --line-strong: rgba(245, 243, 233, 0.28);
+      --green: #b7ff58;
+      --cyan: #61e7d5;
+      --coral: #ff6f61;
+      --gold: #ffd166;
+      --paper: #fff4d8;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(245, 243, 233, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 243, 233, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 0 0, rgba(183, 255, 88, 0.14), transparent 34rem),
+        #0d0f0b;
+      background-size: 36px 36px, 36px 36px, auto, auto;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.68;
+      letter-spacing: 0;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 4px;
+      mix-blend-mode: soft-light;
+      opacity: 0.35;
+      z-index: 5;
+    }
+
+    body > header,
+    body > main,
+    body > footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .neural-canvas,
+    .cursor-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .neural-canvas {
+      z-index: 0;
+      opacity: 0.42;
+    }
+
+    .cursor-aura {
+      z-index: 1;
+      background: radial-gradient(460px circle at var(--cursor-x, 50%) var(--cursor-y, 18%), rgba(97, 231, 213, 0.14), transparent 58%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .cursor-aura.is-active {
+      opacity: 1;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(245, 243, 233, 0.1);
+      background: rgba(13, 15, 11, 0.84);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(183, 255, 88, 0.55);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      background: rgba(183, 255, 88, 0.08);
+      font-size: 14px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      border-color: var(--line);
+      background: rgba(245, 243, 233, 0.06);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 82svh;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      isolation: isolate;
+      padding: 96px 0 64px;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      background:
+        repeating-linear-gradient(90deg, rgba(183, 255, 88, 0.09), rgba(183, 255, 88, 0.09) 1px, transparent 1px, transparent 78px),
+        #11140f;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 68% center;
+      opacity: 0.62;
+      filter: saturate(1.02) contrast(1.08) brightness(0.82);
+    }
+
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(0deg, rgba(13, 15, 11, 0.9), transparent 42%),
+        linear-gradient(90deg, rgba(13, 15, 11, 0.98) 0%, rgba(13, 15, 11, 0.88) 42%, rgba(13, 15, 11, 0.28) 72%, rgba(13, 15, 11, 0.72) 100%),
+        repeating-linear-gradient(90deg, rgba(183, 255, 88, 0.08), rgba(183, 255, 88, 0.08) 1px, transparent 1px, transparent 78px);
+      z-index: 1;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 56px;
+      align-items: end;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 1px solid rgba(183, 255, 88, 0.42);
+      border-radius: 8px;
+      color: var(--green);
+      background: rgba(183, 255, 88, 0.08);
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .signal {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(183, 255, 88, 0.12);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    h1 {
+      max-width: 820px;
+      margin: 22px 0 20px;
+      font-size: 72px;
+      line-height: 0.95;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 20px;
+    }
+
+    .hero-quote {
+      max-width: 760px;
+      margin: 28px 0 0;
+      padding-left: 18px;
+      border-left: 4px solid var(--coral);
+      color: var(--paper);
+      font-size: 22px;
+      font-weight: 760;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: rgba(245, 243, 233, 0.08);
+      font-weight: 720;
+    }
+
+    .action.primary {
+      border-color: rgba(183, 255, 88, 0.58);
+      color: #10120d;
+      background: var(--green);
+    }
+
+    .hero-side {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 15, 11, 0.72);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--quiet);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .terminal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    .terminal-dot:nth-child(2) {
+      background: var(--gold);
+    }
+
+    .terminal-dot:nth-child(3) {
+      background: var(--green);
+    }
+
+    .terminal-body {
+      padding: 18px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .terminal-line {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(245, 243, 233, 0.12);
+    }
+
+    .terminal-line:last-child {
+      border-bottom: 0;
+    }
+
+    .terminal-key {
+      color: var(--quiet);
+    }
+
+    .terminal-value {
+      color: var(--ink);
+    }
+
+    .typing {
+      color: var(--cyan);
+    }
+
+    section {
+      padding: 86px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(280px, 0.38fr);
+      gap: 52px;
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      font-weight: 780;
+      margin: 0 0 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.08;
+      font-weight: 880;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .profile-band {
+      background:
+        linear-gradient(90deg, rgba(255, 111, 97, 0.08), transparent 34%),
+        linear-gradient(180deg, rgba(245, 243, 233, 0.03), transparent),
+        #10120d;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .identity-card,
+    .version-card,
+    .capability-card,
+    .talk-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(245, 243, 233, 0.055);
+      overflow: hidden;
+    }
+
+    .identity-card::after,
+    .version-card::after,
+    .capability-card::after,
+    .talk-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(183, 255, 88, 0.16), transparent 48%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .identity-card:hover::after,
+    .version-card:hover::after,
+    .capability-card:hover::after,
+    .talk-card:hover::after {
+      opacity: 1;
+    }
+
+    .identity-card > *,
+    .version-card > *,
+    .capability-card > *,
+    .talk-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .identity-card {
+      min-height: 176px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .identity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      background: rgba(13, 15, 11, 0.46);
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .identity-card h3,
+    .version-card h3,
+    .capability-card h3,
+    .talk-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .identity-card p,
+    .version-card p,
+    .capability-card p,
+    .talk-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .versions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .version-card {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .version-top {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      min-height: 118px;
+    }
+
+    .version-code {
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .version-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .version-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .version-media {
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 15, 11, 0.72);
+    }
+
+    .version-media img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #0f110c;
+    }
+
+    .version-media figcaption {
+      padding: 9px 14px 11px;
+      color: var(--muted);
+      border-top: 1px solid rgba(245, 243, 233, 0.1);
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: var(--paper);
+      background: rgba(245, 243, 233, 0.05);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .capability-band {
+      background:
+        linear-gradient(180deg, #10120d, #151812);
+    }
+
+    .capability-layout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .capability-card {
+      padding: 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .principle-kicker {
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .life-band {
+      background:
+        linear-gradient(90deg, transparent, rgba(255, 209, 102, 0.08) 58%, transparent),
+        #0f110c;
+    }
+
+    .photo-mosaic {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 150px;
+      grid-template-areas:
+        "workout workout climb climb board board"
+        "pets pets pets dive dive dive"
+        "pets pets pets dive dive dive"
+        "daily daily daily daily daily daily";
+      gap: 12px;
+    }
+
+    .photo-frame {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 209, 102, 0.16), transparent 38%),
+        linear-gradient(45deg, rgba(255, 111, 97, 0.12), transparent 44%),
+        #171a12;
+    }
+
+    .photo-frame.is-workout {
+      grid-area: workout;
+    }
+
+    .photo-frame.is-climb {
+      grid-area: climb;
+    }
+
+    .photo-frame.is-board {
+      grid-area: board;
+    }
+
+    .photo-frame.is-dive {
+      grid-area: dive;
+    }
+
+    .photo-frame.is-daily {
+      grid-area: daily;
+    }
+
+    .photo-frame.is-pets {
+      grid-area: pets;
+      display: flex;
+      flex-direction: column;
+      background: #fff9df;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.03) contrast(1.04);
+      transition: transform 0.45s ease;
+    }
+
+    .photo-frame.is-pets img {
+      flex: 1 1 auto;
+      height: 0;
+      min-height: 0;
+      padding: 8px;
+      object-fit: contain;
+      background: #fff9df;
+    }
+
+    .photo-frame:hover img {
+      transform: scale(1.035);
+    }
+
+    .photo-frame.is-pets:hover img {
+      transform: none;
+    }
+
+    .photo-frame.is-pets .photo-caption {
+      position: static;
+      margin: 0 10px 10px;
+      color: var(--paper);
+    }
+
+    .photo-frame.missing-image::before {
+      content: attr(data-fallback);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .photo-frame.missing-image img {
+      display: none;
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      right: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(13, 15, 11, 0.72);
+      border: 1px solid rgba(245, 243, 233, 0.18);
+      color: var(--paper);
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .contact-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .talk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .talk-card {
+      min-height: 132px;
+      padding: 18px;
+      background: rgba(245, 243, 233, 0.05);
+    }
+
+    .talk-number {
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .qr-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      min-height: 100%;
+    }
+
+    .qr-panel img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .qr-panel.missing-image .qr-fallback {
+      display: grid;
+    }
+
+    .qr-panel.missing-image img {
+      display: none;
+    }
+
+    .qr-fallback {
+      display: none;
+      aspect-ratio: 3 / 4;
+      place-items: center;
+      padding: 22px;
+      color: var(--black);
+      background:
+        linear-gradient(90deg, #fff 10px, transparent 10px),
+        linear-gradient(#fff 10px, transparent 10px),
+        var(--paper);
+      background-size: 20px 20px;
+      text-align: center;
+      font-weight: 850;
+    }
+
+    .qr-copy {
+      padding: 18px;
+    }
+
+    .qr-copy p {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .wechat {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: #151812;
+      background: var(--gold);
+      font-weight: 900;
+    }
+
+    .ai-dock {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      width: min(370px, calc(100vw - 28px));
+      display: grid;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .ai-dock-toggle,
+    .dock-close,
+    .prompt-option {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: rgba(21, 24, 18, 0.92);
+      cursor: pointer;
+    }
+
+    .ai-dock-toggle {
+      justify-self: end;
+      min-height: 44px;
+      padding: 10px 13px;
+      pointer-events: auto;
+      color: #10120d;
+      border-color: rgba(183, 255, 88, 0.7);
+      background: var(--green);
+      font-weight: 850;
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.34);
+    }
+
+    .ai-dock-panel {
+      display: none;
+      pointer-events: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 15, 11, 0.92);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    .ai-dock.is-open .ai-dock-panel {
+      display: block;
+      animation: dockIn 0.18s ease-out;
+    }
+
+    .dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dock-kicker {
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      font-weight: 780;
+    }
+
+    .dock-close {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .dock-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .prompt-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .prompt-option {
+      min-height: 42px;
+      padding: 9px 10px;
+      color: var(--paper);
+      text-align: left;
+      font-weight: 740;
+    }
+
+    .prompt-option:hover,
+    .dock-close:hover {
+      border-color: rgba(183, 255, 88, 0.5);
+      background: rgba(183, 255, 88, 0.08);
+    }
+
+    .prompt-output {
+      min-height: 106px;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(245, 243, 233, 0.045);
+      font-size: 14px;
+    }
+
+    .dock-status {
+      min-height: 20px;
+      color: var(--green);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .js-enabled .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .js-enabled .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      padding: 34px 0 46px;
+      color: var(--quiet);
+      font-size: 13px;
+      border-bottom: 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(0.72);
+        opacity: 0.62;
+      }
+    }
+
+    @keyframes dockIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .section-head,
+      .capability-layout,
+      .contact-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-side {
+        max-width: 520px;
+      }
+
+      h1 {
+        font-size: 54px;
+      }
+
+      .identity-grid,
+      .versions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .photo-mosaic {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 210px;
+        grid-template-areas:
+          "workout climb"
+          "board dive"
+          "pets pets"
+          "daily daily";
+      }
+
+      .photo-frame.is-pets {
+        min-height: 260px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .shell {
+        width: min(100% - 28px, 1180px);
+      }
+
+      .nav {
+        min-height: 58px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        min-height: 84svh;
+        padding: 86px 0 46px;
+      }
+
+      .hero-grid {
+        gap: 28px;
+      }
+
+      h1 {
+        font-size: 38px;
+        line-height: 1.04;
+      }
+
+      .hero-copy,
+      .hero-quote {
+        font-size: 17px;
+      }
+
+      section {
+        padding: 58px 0;
+      }
+
+      h2 {
+        font-size: 30px;
+      }
+
+      .identity-grid,
+      .versions,
+      .talk-grid,
+      .photo-mosaic {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 240px;
+        grid-template-areas:
+          "workout"
+          "climb"
+          "board"
+          "dive"
+          "daily"
+          "pets";
+      }
+
+      .photo-frame.is-pets {
+        min-height: 310px;
+      }
+
+      .terminal-line {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-dock {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        width: auto;
+      }
+
+      .prompt-options {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .neural-canvas,
+      .cursor-aura {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="neural-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-aura" aria-hidden="true"></div>
+  <header class="topbar">
+    <nav class="shell nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="Momoka AGI 首页">
+        <span class="brand-mark">M</span>
+        <span>Momoka AGI</span>
+      </a>
+      <div class="nav-links">
+        <a href="#profile">Profile</a>
+        <a href="#versions">Versions</a>
+        <a href="#capabilities">Work</a>
+        <a href="#connect">Connect</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-media" aria-hidden="true">
+        <img src="momoka-agi-assets/hero-momoka.jpg" alt="">
+      </div>
+      <div class="shell hero-grid">
+        <div>
+          <div class="kicker"><span class="signal" aria-hidden="true"></span>Product Manager / AI Native Builder</div>
+          <h1 id="hero-title">Hi，我是世好，也可以 call me Momoka。</h1>
+          <p class="hero-copy">目前负责小团整体营销和部分 Key Feature，把复杂的 AI 逻辑翻译成用户真的愿意使用、业务真正能够增长的产品系统。</p>
+          <p class="hero-quote">与其预测未来，不如用 AI 创造未来。欢迎随时勾搭沟通！</p>
+          <div class="hero-actions" aria-label="快捷跳转">
+            <a class="action primary" href="#connect">约 Coffee Talk</a>
+            <a class="action" href="#versions">查看历史版本</a>
+          </div>
+        </div>
+        <aside class="hero-side" aria-label="AI profile console">
+          <div class="terminal-head">
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span>momoka.profile</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-line">
+              <span class="terminal-key">soul.md</span>
+              <span class="terminal-value">INFP / 小蝴蝶</span>
+            </div>
+            <div class="terminal-line">
+              <span class="terminal-key">education</span>
+              <span class="terminal-value">PKU + NUS + UTokyo</span>
+            </div>
+            <div class="terminal-line">
+              <span class="terminal-key">mission</span>
+              <span class="terminal-value">把小团 AI 做得更好用</span>
+            </div>
+            <div class="terminal-line">
+              <span class="terminal-key">status</span>
+              <span class="terminal-value typing" id="typing">building AI marketing loops</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="profile-band" id="profile">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">[系统配置]</p>
+            <h2>一个做 AI 产品、增长玩法和用户体验的人。</h2>
+          </div>
+          <p class="section-note">这里放几段工作经历，也放一点真实生活。想让你能快速知道我在做什么、擅长什么，以及什么话题适合来聊。</p>
+        </div>
+        <div class="identity-grid">
+          <article class="identity-card">
+            <div class="identity-icon">01</div>
+            <div>
+              <h3>AI 产品拓荒</h3>
+              <p>从 AI 价格力基建，到 AI 版钉钉 1.0，再到 C 端 AI 创新探索，长期在新范式刚出现的地方做产品。</p>
+            </div>
+          </article>
+          <article class="identity-card">
+            <div class="identity-icon">02</div>
+            <div>
+              <h3>增长与转化</h3>
+              <p>擅长把复杂智能能力包装成有动机、有路径、有转化的用户体验。</p>
+            </div>
+          </article>
+          <article class="identity-card">
+            <div class="identity-icon">03</div>
+            <div>
+              <h3>创业者视角</h3>
+              <p>创办过智能硬件公司，也做过不同领域的创业项目，并拿到过小米融资。</p>
+            </div>
+          </article>
+          <article class="identity-card">
+            <div class="identity-icon">04</div>
+            <div>
+              <h3>百万级内容感</h3>
+              <p>曾是百万粉丝博主，理解流量的机制，也在意用户情绪背后的真实温度。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">[历史版本]</p>
+            <h2>从商业基建，到协同办公，再到 C 端智能体。</h2>
+          </div>
+          <p class="section-note">每一段经历都像一次模型迭代：更复杂的业务场景、更高密度的用户反馈，以及更靠近未来的产品问题。</p>
+        </div>
+        <div class="versions">
+          <article class="version-card">
+            <figure class="version-media">
+              <img src="momoka-agi-assets/history-taotian.jpg" alt="淘天时期照片">
+              <figcaption>淘天时期</figcaption>
+            </figure>
+            <div class="version-top">
+              <div class="version-code">v1.0 / 淘天时期</div>
+              <h3>AI 价格力基建</h3>
+            </div>
+            <div class="version-body">
+              <p>第一站搭建全行业 AI 价格力基建，在高并发、复杂业务场景里，用 AI 撬动真实商业价值。</p>
+              <div class="version-meta">
+                <span class="tag">商业系统</span>
+                <span class="tag">高并发</span>
+                <span class="tag">AI 基建</span>
+              </div>
+            </div>
+          </article>
+          <article class="version-card">
+            <figure class="version-media">
+              <img src="momoka-agi-assets/history-dingtalk-wuzhao.jpg" alt="钉钉和无招合影">
+              <figcaption>钉钉 &amp; 无招</figcaption>
+            </figure>
+            <div class="version-top">
+              <div class="version-code">v2.0 / 钉钉 &amp; 千问时期</div>
+              <h3>AI 版钉钉 1.0</h3>
+            </div>
+            <div class="version-body">
+              <p>作为创始产品负责人参与孵化，经历从 0 到 1 的拓荒，重新想象协同办公未来的入口和工作流。</p>
+              <div class="version-meta">
+                <span class="tag">0 到 1</span>
+                <span class="tag">协同办公</span>
+                <span class="tag">AI Agent</span>
+              </div>
+            </div>
+          </article>
+          <article class="version-card">
+            <figure class="version-media">
+              <img src="momoka-agi-assets/history-yuanbao-dowson.jpg" alt="腾讯元宝和 Dowson 团队照">
+              <figcaption>腾讯元宝 &amp; Dowson</figcaption>
+            </figure>
+            <div class="version-top">
+              <div class="version-code">v3.0 / 腾讯时期</div>
+              <h3>腾讯元宝 C 端探索</h3>
+            </div>
+            <div class="version-body">
+              <p>继续探索创新 AI 在 C 端产品里的边界，把能力、内容和用户场景重新拼接。</p>
+              <div class="version-meta">
+                <span class="tag">C 端 AI</span>
+                <span class="tag">用户场景</span>
+                <span class="tag">创新体验</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="capability-band" id="capabilities">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">[做事方式]</p>
+            <h2>我更关心 AI 怎么真的进入用户和业务。</h2>
+          </div>
+          <p class="section-note">少一点堆概念，多一点把问题讲清楚、把链路跑通、把反馈拿回来。</p>
+        </div>
+        <div class="capability-layout">
+          <article class="capability-card">
+            <div class="principle-kicker">01</div>
+            <div>
+              <h3>先找真实动机</h3>
+              <p>不先炫模型能力，而是先弄明白用户为什么会点、为什么会留下、为什么会继续用。</p>
+            </div>
+          </article>
+          <article class="capability-card">
+            <div class="principle-kicker">02</div>
+            <div>
+              <h3>把玩法接进链路</h3>
+              <p>AI 玩法不能只是一个漂亮 demo，要能接到业务目标、转化路径和团队协作里。</p>
+            </div>
+          </article>
+          <article class="capability-card">
+            <div class="principle-kicker">03</div>
+            <div>
+              <h3>用反馈继续迭代</h3>
+              <p>先把小闭环跑起来，再根据真实反馈继续打磨，少一点口号，多一点可验证的变化。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="life-band">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">[寻找同频队友]</p>
+            <h2>好的产品感，也来自汗水、远方和真实世界。</h2>
+          </div>
+          <p class="section-note">卸下产品经理身份，我是健身狂热者和环球旅行家。强健体魄支撑逻辑密度，看世界的深度决定产品的广度。</p>
+        </div>
+        <div class="photo-mosaic" aria-label="生活方式照片墙">
+          <figure class="photo-frame is-workout" data-fallback="outdoor / workout / travel">
+            <img src="momoka-agi-assets/life-01.jpg" alt="生活照片 1" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">周末健身 / 户外徒步 / 运动搭子</figcaption>
+          </figure>
+          <figure class="photo-frame is-climb" data-fallback="climbing / travel">
+            <img src="momoka-agi-assets/life-02.jpg" alt="生活照片 2" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">攀岩、羽毛球都可以</figcaption>
+          </figure>
+          <figure class="photo-frame is-board" data-fallback="board game / sports">
+            <img src="momoka-agi-assets/life-03.jpg" alt="生活照片 3" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">桌游局也欢迎</figcaption>
+          </figure>
+          <figure class="photo-frame is-dive" data-fallback="global traveler">
+            <img src="momoka-agi-assets/life-04.jpg" alt="生活照片 4" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">旅行、潜水、看看世界</figcaption>
+          </figure>
+          <figure class="photo-frame is-daily" data-fallback="life archive">
+            <img src="momoka-agi-assets/life-05.jpg" alt="生活照片 5" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">日常碎片</figcaption>
+          </figure>
+          <figure class="photo-frame is-pets" data-fallback="pets at home">
+            <img src="momoka-agi-assets/animal-friends.jpg" alt="生活照片 6" onerror="this.closest('.photo-frame').classList.add('missing-image')">
+            <figcaption class="photo-caption">自己养过的小伙伴们</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">[Coffee Talk API]</p>
+            <h2>欢迎随时约我聊 AI、增长、创业和真实的产品问题。</h2>
+          </div>
+          <p class="section-note">如果你正在做小团 AI 营销、AI 脑洞、爆款内容，或者只是想找一个运动搭子，这里都能接上。</p>
+        </div>
+        <div class="contact-layout">
+          <div class="talk-grid">
+            <article class="talk-card">
+              <div class="talk-number">prompt.01</div>
+              <h3>小团 AI 营销</h3>
+              <p>聊玩法、场景、链路，以及如何让 AI 从炫技变成增长。</p>
+            </article>
+            <article class="talk-card">
+              <div class="talk-number">prompt.02</div>
+              <h3>AI 脑洞</h3>
+              <p>聊新范式、新入口、新智能体，或者任何有点疯狂但值得试的想法。</p>
+            </article>
+            <article class="talk-card">
+              <div class="talk-number">prompt.03</div>
+              <h3>创业避坑</h3>
+              <p>从智能硬件到内容增长，聊聊哪些坑值得绕开，哪些坑值得亲自跳。</p>
+            </article>
+            <article class="talk-card">
+              <div class="talk-number">prompt.04</div>
+              <h3>1000w+ 爆款</h3>
+              <p>聊自媒体、选题、钩子、分发，以及流量背后的用户心理。</p>
+            </article>
+            <article class="talk-card">
+              <div class="talk-number">prompt.05</div>
+              <h3>训练与户外</h3>
+              <p>哪里的撸铁环境好、周末徒步去哪、下一场运动怎么组局。</p>
+            </article>
+            <article class="talk-card">
+              <div class="talk-number">prompt.06</div>
+              <h3>同频共创</h3>
+              <p>有好的 AI 原生产品想法，欢迎直接来碰一碰。</p>
+            </article>
+          </div>
+          <aside class="qr-panel">
+            <img src="momoka-agi-assets/wechat-qr.jpg" alt="微信二维码" onerror="this.closest('.qr-panel').classList.add('missing-image')">
+            <div class="qr-fallback">WeChat<br>Wyatt_OoOo</div>
+            <div class="qr-copy">
+              <p>公众号 / 微信</p>
+              <span class="wechat">Wyatt_OoOo</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>Momoka AGI profile generated from KM document 2750949448.</span>
+      <span>Build future with AI, ship it with taste.</span>
+    </div>
+  </footer>
+
+  <div class="ai-dock" id="aiDock">
+    <button class="ai-dock-toggle" type="button" aria-expanded="false" aria-controls="aiDockPanel">Ask Momoka</button>
+    <div class="ai-dock-panel" id="aiDockPanel">
+      <div class="dock-head">
+        <span class="dock-kicker">Prompt router</span>
+        <button class="dock-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="dock-body">
+        <div class="prompt-options">
+          <button class="prompt-option" type="button" data-prompt="marketing">小团 AI 营销</button>
+          <button class="prompt-option" type="button" data-prompt="ideas">AI 脑洞</button>
+          <button class="prompt-option" type="button" data-prompt="startup">创业避坑</button>
+          <button class="prompt-option" type="button" data-prompt="sports">运动组局</button>
+        </div>
+        <p class="prompt-output" id="promptOutput">Hi 世好，我想约你 coffee talk，聊聊 AI 产品和真实业务场景。</p>
+        <div class="dock-status" id="dockStatus" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.documentElement.classList.add("js-enabled");
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const phrases = [
+      "building AI marketing loops",
+      "shipping product intuition",
+      "connecting growth with agents",
+      "training on real user signals"
+    ];
+    const typing = document.getElementById("typing");
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    function tick() {
+      const phrase = phrases[phraseIndex];
+      typing.textContent = phrase.slice(0, charIndex) + "_";
+
+      if (!deleting && charIndex < phrase.length) {
+        charIndex += 1;
+      } else if (!deleting && charIndex === phrase.length) {
+        deleting = true;
+        setTimeout(tick, 1300);
+        return;
+      } else if (deleting && charIndex > 0) {
+        charIndex -= 1;
+      } else {
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+      }
+
+      setTimeout(tick, deleting ? 36 : 58);
+    }
+
+    if (typing) {
+      tick();
+    }
+
+    const revealTargets = document.querySelectorAll(".section-head, .identity-card, .version-card, .capability-card, .photo-frame, .talk-card, .qr-panel, .hero-side, h1, .hero-copy, .hero-quote, .hero-actions");
+    revealTargets.forEach((target, index) => {
+      target.classList.add("reveal");
+      target.style.transitionDelay = `${Math.min((index % 6) * 45, 180)}ms`;
+    });
+
+    if ("IntersectionObserver" in window && !prefersReducedMotion) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+      revealTargets.forEach((target) => observer.observe(target));
+    } else {
+      revealTargets.forEach((target) => target.classList.add("is-visible"));
+    }
+
+    const reactiveCards = document.querySelectorAll(".identity-card, .version-card, .capability-card, .talk-card");
+    reactiveCards.forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      });
+    });
+
+    const aura = document.querySelector(".cursor-aura");
+    if (aura && !prefersReducedMotion) {
+      window.addEventListener("pointermove", (event) => {
+        document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`);
+        document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`);
+        aura.classList.add("is-active");
+      }, { passive: true });
+      window.addEventListener("pointerleave", () => aura.classList.remove("is-active"));
+    }
+
+    const canvas = document.querySelector(".neural-canvas");
+    if (canvas && !prefersReducedMotion) {
+      const context = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let nodes = [];
+
+      function resizeCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * ratio);
+        canvas.height = Math.floor(height * ratio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = Math.min(66, Math.max(28, Math.floor((width * height) / 26000)));
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          r: Math.random() * 1.7 + 0.7
+        }));
+      }
+
+      function drawNetwork() {
+        context.clearRect(0, 0, width, height);
+        for (const node of nodes) {
+          node.x += node.vx;
+          node.y += node.vy;
+          if (node.x < 0 || node.x > width) node.vx *= -1;
+          if (node.y < 0 || node.y > height) node.vy *= -1;
+        }
+
+        for (let i = 0; i < nodes.length; i += 1) {
+          for (let j = i + 1; j < nodes.length; j += 1) {
+            const a = nodes[i];
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance < 132) {
+              const alpha = (1 - distance / 132) * 0.18;
+              context.strokeStyle = `rgba(183, 255, 88, ${alpha})`;
+              context.lineWidth = 1;
+              context.beginPath();
+              context.moveTo(a.x, a.y);
+              context.lineTo(b.x, b.y);
+              context.stroke();
+            }
+          }
+        }
+
+        for (const node of nodes) {
+          context.fillStyle = "rgba(97, 231, 213, 0.46)";
+          context.beginPath();
+          context.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+          context.fill();
+        }
+
+        requestAnimationFrame(drawNetwork);
+      }
+
+      resizeCanvas();
+      drawNetwork();
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+    }
+
+    const promptCopy = {
+      marketing: "Hi 世好，我想约你 coffee talk，聊聊小团 AI 营销：怎么把 AI 玩法接到真实业务链路里，并且让用户愿意持续用？",
+      ideas: "Hi 世好，我最近有一个 AI 产品脑洞，想找你碰一下：它可能还不成熟，但我想听听你从产品和用户动机角度怎么看。",
+      startup: "Hi 世好，想和你聊聊创业避坑：从智能硬件、内容增长到 AI 产品，哪些坑你觉得一开始最容易低估？",
+      sports: "Hi 世好，想约个运动局或者户外局，也顺便聊聊 AI 产品和最近的有趣想法。"
+    };
+    const dock = document.getElementById("aiDock");
+    const dockToggle = dock?.querySelector(".ai-dock-toggle");
+    const dockClose = dock?.querySelector(".dock-close");
+    const promptOutput = document.getElementById("promptOutput");
+    const dockStatus = document.getElementById("dockStatus");
+
+    function setDockOpen(open) {
+      dock.classList.toggle("is-open", open);
+      dockToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    async function writePrompt(text) {
+      promptOutput.textContent = text;
+      dockStatus.textContent = "";
+      try {
+        await navigator.clipboard.writeText(text);
+        dockStatus.textContent = "copied";
+      } catch {
+        dockStatus.textContent = "ready";
+      }
+    }
+
+    if (dock && dockToggle && dockClose && promptOutput && dockStatus) {
+      dockToggle.addEventListener("click", () => setDockOpen(!dock.classList.contains("is-open")));
+      dockClose.addEventListener("click", () => setDockOpen(false));
+      dock.querySelectorAll("[data-prompt]").forEach((button) => {
+        button.addEventListener("click", () => writePrompt(promptCopy[button.dataset.prompt]));
+      });
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          setDockOpen(false);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
